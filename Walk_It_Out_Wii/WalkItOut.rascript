@@ -48,23 +48,44 @@ function FirstPlayer0x00LyricSettings() => byte(0x45FC9C)
 // $4632CC: (8-bit) Pause menu representation of route outside of Stadium .  This is where 0x005120fc is sent when the game is paused.  When the game isn't paused, this gets pushed back to 0x005120fc
 function PauseMenuRouteOutsideStadium() => byte(0x4632CC)
 
-// $468090: (8-bit) Award for Go Hard Easy Save Slot 1
-//          
-//          0x00 = Happy face or no score)
+// $468090: (8-bit) Love Me Tonight (ID 33) Easy Difficulty Whack-A-Slack Award, Save Slot 1
+//
+//          Per-song award table, Save Slot 1 base = 0x468050 (song 1, Easy)
+//          Stride: 2 bytes per song (Easy at offset 0, Hard at offset 1)
+//          Slot stride: SAVE_SLOT_STRIDE (0x14738)
+//
+//          0x00 = Happy face or no score
 //          0x01 = Bronze Medal
 //          0x02 = Silver Medal
 //          0x03 = Gold Medal
 //          0x04 = Diamond
-function AwardForGoHardEasySaveSlot1() => byte(0x468090)
+function LoveMeTonightEasyAwardSaveSlot1() => byte(0x468090)
 
-// $468091: (8-bit) Award for for Go Hard Hard Save Slot 1
-//          
-//          0x00 = Happy face or no score)
+// $468091: (8-bit) Love Me Tonight (ID 33) Hard Difficulty Whack-A-Slack Award, Save Slot 1
+//
+//          0x00 = Happy face or no score
 //          0x01 = Bronze Medal
 //          0x02 = Silver Medal
 //          0x03 = Gold Medal
 //          0x04 = Diamond
-function AwardForGoHardHardSaveSlot1() => byte(0x468091)
+function LoveMeTonightHardAwardSaveSlot1() => byte(0x468091)
+
+AWARD_NO_SCORE  = 0x00
+AWARD_BRONZE    = 0x01
+AWARD_SILVER    = 0x02
+AWARD_GOLD      = 0x03
+AWARD_DIAMOND   = 0x04
+
+WHACK_A_SLACK_SLOT_1_BASE  = 0x468050  // song 1, Easy, Save Slot 1
+WHACK_A_SLACK_SONG_STRIDE  = 2         // Easy at offset 0, Hard at offset 1
+WHACK_A_SLACK_EASY         = 0
+WHACK_A_SLACK_HARD         = 1
+
+function WhackASlackSongAward(save_slot_index, song_id, difficulty) =>
+    byte(WHACK_A_SLACK_SLOT_1_BASE + save_slot_index * SAVE_SLOT_STRIDE + (song_id - 1) * WHACK_A_SLACK_SONG_STRIDE + difficulty)
+
+function ActivePlayerWhackASlackSongAward(song_id, difficulty) =>
+    WhackASlackSongAward(WhichSaveFileIsBeingUsedForPlayer1(), song_id, difficulty)
 
 // $468330: (32-bit BE)  High Score for Love Me Tonight  (Player 1?)
 function HighScoreForLoveMeTonight() => dword_be(0x468330)
@@ -74,7 +95,7 @@ function LoveMeTonightWhackASlackPerfectCount() => dword_be(0x468CBC)
 
 // $469434: (32-bit BE) First Psycolo! Time Logged  (Save Slot 1)  (ID 1)  (unknown name)
 //
-//          0x057e3f = --:--:-- (no time logged / not completed)
+//          0x057e3f = --:--:-- (no time logged / not completed)0x00468090 
 //          Any other value means all 10 levels of this Psycolo song were beaten.
 function FirstPsycoloTimeLoggedSaveSlot1Id1() => dword_be(0x469434)
 
@@ -91,10 +112,10 @@ function LaLaLandPsycoloTimeLoggedSaveSlot1() => dword_be(0x46948C)
 PSYCOLO_SONG_23_BASE  = 0x46948C
 PSYCOLO_SONG_STRIDE   = (PSYCOLO_SONG_23_BASE - PSYCOLO_SONG_1_BASE) / 22
 
-// $46A4C8: (32-bit) Save Slot 1 File Total Rainbows Collected
+// $46A4C8: (32-bit BE) Save Slot 1 File Total Rainbows Collected
 //
 //          This is COMPLETED Rainbows from previous days (including potentially today's if you already have 7 spheres when you save)
-function SaveSlot1FileTotalRainbowsCollected() => dword(0x46A4C8)
+function SaveSlot1FileTotalRainbowsCollected() => dword_be(0x46A4C8)
 
 SAVE_SLOT_1_RAINBOW_BASE = 0x46A4C8
 // SaveSlotFileTotalRainbowsCollected(save_slot_index) helper defined below after SAVE_SLOT_STRIDE is established
@@ -188,7 +209,7 @@ SAVE_SLOT_2_PURCHASE_BLOCK = 0x47EC28
 SAVE_SLOT_STRIDE = SAVE_SLOT_2_PURCHASE_BLOCK - SAVE_SLOT_1_PURCHASE_BLOCK
 
 function SaveSlotFileTotalRainbowsCollected(save_slot_index) =>
-    dword(SAVE_SLOT_1_RAINBOW_BASE + save_slot_index * SAVE_SLOT_STRIDE)
+    dword_be(SAVE_SLOT_1_RAINBOW_BASE + save_slot_index * SAVE_SLOT_STRIDE)
 
 function SaveSlotPurchaseBlock(save_slot_index) =>
     SAVE_SLOT_1_PURCHASE_BLOCK + save_slot_index * SAVE_SLOT_STRIDE
@@ -256,25 +277,25 @@ function Player0x03LyricSettings() => byte(0x49D244)
 function SaveSlot4TownBuildPurchaseTotal() => word_be(0x4A7A98)
 
 
-// $50EABC: (32-bit) Points (Coins) currently held.
+// $50EABC: (32-bit BE) Points (Coins) currently held.
 //          
 //          Note this is NOT Saved.  so you can trust this is earned this session.
-function PointsCoinsCurrentlyHeld() => dword(0x50EABC)
+function PointsCoinsCurrentlyHeld() => dword_be(0x50EABC)
 
-// $50EAC0: (32-bit) Steps this session
-function StepsThisSession() => dword(0x50EAC0)
+// $50EAC0: (32-bit BE) Steps this session
+function StepsThisSession() => dword_be(0x50EAC0)
 
-// $50EAD8: (32-bit) Current Session's Perfects
+// $50EAD8: (32-bit BE) Current Session's Perfects
 //          
 //          0x0000 Start
 //          0x0190 = 400 Perfects, Gold Medal
 //          0x03eb =  1000 Perfect Diamond Medal
-function CurrentSessionsPerfects() => dword(0x50EAD8)
+function CurrentSessionsPerfects() => dword_be(0x50EAD8)
 
-// $50EADC: (32-bit) Current Session's Greats
-function CurrentSessionsGreats() => dword(0x50EADC)
+// $50EADC: (32-bit BE) Current Session's Greats
+function CurrentSessionsGreats() => dword_be(0x50EADC)
 
-// $50EAE4: (32-bit) Calories Burnt this session
+// $50EAE4: (32-bit BE) Calories Burnt this session
 //          
 //          THIS IS NOT CALORIES AS YOU KNOW THEM.
 //          
@@ -284,7 +305,7 @@ function CurrentSessionsGreats() => dword(0x50EADC)
 //          
 //          200,000 small Calories (value here) = Gold medal
 //          500,000 small Calories = Diamond
-function CaloriesBurntThisSession() => dword(0x50EAE4)
+function CaloriesBurntThisSession() => dword_be(0x50EAE4)
 
 // $50EAE8: (32-bit BE) Current Session Distance (in Meters)
 //          
@@ -295,7 +316,7 @@ function CaloriesBurntThisSession() => dword(0x50EAE4)
 //          This rounds (so 7dc = 1.3 miles  7db = 1.2 miles
 function CurrentSessionDistance() => dword_be(0x50EAE8)
 
-// $50EAF0: (32-bit) Town-build Events Purchases this session
+// $50EAF0: (32-bit BE) Town-build Events Purchases this session
 //
 //          0x0000 = Starting Value
 //          3346 (Decimal) = Max.
@@ -307,12 +328,12 @@ function CurrentSessionDistance() => dword_be(0x50EAE8)
 //          ACHIEVEMENT NOTE: This session counter must be the value that changes to
 //          reach the threshold. Use prev(TownbuildEventsPurchasesThisSession()) in
 //          triggers to ensure a real purchase happened — not a save file edit.
-function TownbuildEventsPurchasesThisSession() => dword(0x50EAF0)
+function TownbuildEventsPurchasesThisSession() => dword_be(0x50EAF0)
 
 function TotalTownBuildPurchases() =>
     SaveSlotSavedTownBuildPurchaseTotal(WhichSaveFileIsBeingUsedForPlayer1()) + TownbuildEventsPurchasesThisSession()
 
-// $50EAF4: (32-bit) Routes Purchases this session
+// $50EAF4: (32-bit BE) Routes Purchases this session
 //
 //          0x0000 = Starting Value
 //
@@ -320,12 +341,12 @@ function TotalTownBuildPurchases() =>
 //
 //          ACHIEVEMENT NOTE: This session counter must be the value that changes to
 //          reach the threshold. Use prev(RoutespurchasesThisSession()) in triggers.
-function RoutespurchasesThisSession() => dword(0x50EAF4)
+function RoutespurchasesThisSession() => dword_be(0x50EAF4)
 
 function TotalRoutePurchases() =>
     SaveSlotSavedRoutePurchaseTotal(WhichSaveFileIsBeingUsedForPlayer1()) + RoutespurchasesThisSession()
 
-// $50EAF8: (32-bit) Song Purchases this session
+// $50EAF8: (32-bit BE) Song Purchases this session
 //
 //          0x0000 = Starting Value
 //
@@ -333,12 +354,12 @@ function TotalRoutePurchases() =>
 //
 //          ACHIEVEMENT NOTE: This session counter must be the value that changes to
 //          reach the threshold. Use prev(SongPurchasesThisSession()) in triggers.
-function SongPurchasesThisSession() => dword(0x50EAF8)
+function SongPurchasesThisSession() => dword_be(0x50EAF8)
 
 function TotalSongPurchases() =>
     SaveSlotSavedSongPurchaseTotal(WhichSaveFileIsBeingUsedForPlayer1()) + SongPurchasesThisSession()
 
-// $50EAFC: (32-bit) Magic Clocks Purchases this session
+// $50EAFC: (32-bit BE) Magic Clocks Purchases this session
 //
 //          0x0000 = Starting Value
 //
@@ -346,12 +367,12 @@ function TotalSongPurchases() =>
 //
 //          ACHIEVEMENT NOTE: This session counter must be the value that changes to
 //          reach the threshold. Use prev(MagicClocksPurchasesThisSession()) in triggers.
-function MagicClocksPurchasesThisSession() => dword(0x50EAFC)
+function MagicClocksPurchasesThisSession() => dword_be(0x50EAFC)
 
 function TotalMagicClockPurchases() =>
     SaveSlotSavedMagicClockPurchaseTotal(WhichSaveFileIsBeingUsedForPlayer1()) + MagicClocksPurchasesThisSession()
 
-// $50EB00: (32-bit) Zodiac Purchases this session
+// $50EB00: (32-bit BE) Zodiac Purchases this session
 //
 //          0x0000 = Starting Value
 //
@@ -359,12 +380,12 @@ function TotalMagicClockPurchases() =>
 //
 //          ACHIEVEMENT NOTE: This session counter must be the value that changes to
 //          reach the threshold. Use prev(ZodiacPurchasesThisSession()) in triggers.
-function ZodiacPurchasesThisSession() => dword(0x50EB00)
+function ZodiacPurchasesThisSession() => dword_be(0x50EB00)
 
 function TotalZodiacPurchases() =>
     SaveSlotSavedZodiacPurchaseTotal(WhichSaveFileIsBeingUsedForPlayer1()) + ZodiacPurchasesThisSession()
 
-// $50EB04: (32-bit) Rainbow Pieces Purchased this session
+// $50EB04: (32-bit BE) Rainbow Pieces Purchased this session
 //
 //          0x0000 = Starting Value
 //
@@ -373,12 +394,12 @@ function TotalZodiacPurchases() =>
 //
 //          ACHIEVEMENT NOTE: Use prev(RainbowPiecesCollectedToday()) == 6 &&
 //          RainbowPiecesCollectedToday() == 7 to detect a completed rainbow.
-function RainbowPiecesPurchasedThisSession() => dword(0x50EB04)
+function RainbowPiecesPurchasedThisSession() => dword_be(0x50EB04)
 
 function TotalRainbowsCollected() =>
     SaveSlotFileTotalRainbowsCollected(WhichSaveFileIsBeingUsedForPlayer1())
 
-// $50EBC4: (32-bit) Upcoming Direction
+// $50EBC4: (32-bit BE) Upcoming Direction
 //          
 //          In the Stadium this is
 //          
@@ -394,7 +415,7 @@ function TotalRainbowsCollected() =>
 //          0x02 = Right
 //          
 //          Note 0x00 is not always "straight" Seems like a direction based on direction you're approaching
-function UpcomingDirection() => dword(0x50EBC4)
+function UpcomingDirection() => dword_be(0x50EBC4)
 
 // $5120FC: (8-bit) In World Representation of Route outside of Stadium.
 //          
@@ -435,8 +456,29 @@ function RainbowPiecesCollectedToday() => byte(0x51CD3B)
 // $51CE1B: (8-bit) Which Save file is being used.for player 1
 function WhichSaveFileIsBeingUsedForPlayer1() => byte(0x51CE1B)
 
-// $51CF34: (32-bit BE)  Minigame Selection
-//          
+// $51CEEC: (32-bit BE) Pause Menu Indicator
+//
+//          Indicator changes AFTER selection.
+//
+//          0x00 = Main Gameplay
+//          0x01 = Magical Clock
+//          0x02 = Games (Minigames)
+//          0x03 = Map
+//          0x04 = Records
+//          0x05 = Settings
+//          0x06 = Playlists
+function PauseMenuIndicator() => dword_be(0x51CEEC)
+
+PAUSE_MENU_GAMEPLAY  = 0x00
+PAUSE_MENU_CLOCK     = 0x01
+PAUSE_MENU_GAMES     = 0x02
+PAUSE_MENU_MAP       = 0x03
+PAUSE_MENU_RECORDS   = 0x04
+PAUSE_MENU_SETTINGS  = 0x05
+PAUSE_MENU_PLAYLISTS = 0x06
+
+// $51CF34: (32-bit BE) Minigame Selection
+//
 //          0x00 = Whack-A-Slack!
 //          0x01 = Psycholo!
 //          0x02 = SMASH & RUN!
@@ -451,7 +493,30 @@ function SingleEndlessGameDecision() => dword_be(0x51CF38)
 // $51CF3C: (32-bit BE) Mini Game Difficulties.  Need to dig in more.
 function MinigameDifficultySelection() => dword_be(0x51CF3C)
 
-// $81B888: (32-bit BE) Score for Smash and Grab
+MINIGAME_WHACK_A_SLACK  = 0x00
+MINIGAME_PSYCOLO        = 0x01
+MINIGAME_SMASH_AND_RUN  = 0x02
+
+// $53C11C: (32-bit BE) Pause Menu Text / Main Menu Detection
+//
+//          0xFFFFFFFF = Main Menu
+//          0x21A      = In Game, Pause
+//          0xEA       = Playlists
+//          0x248      = Results (quitting)
+function GameMenuState() => dword_be(0x53C11C)
+
+MENU_STATE_MAIN_MENU     = 0xFFFFFFFF
+MENU_STATE_IN_GAME_PAUSE = 0x21A
+MENU_STATE_PLAYLISTS     = 0xEA
+MENU_STATE_RESULTS       = 0x248
+
+function IsOnMainMenu() => GameMenuState() == MENU_STATE_MAIN_MENU || GameMenuState() == 0x00
+
+function IsOnMainMenuWithPause() =>
+    unless(GameMenuState() == MENU_STATE_MAIN_MENU) &&
+    never(GameMenuState() == 0x00)
+
+// $81B888: (32-bit BE) Score for Smash and Run
 function ScoreForSmashAndRun() => dword_be(0x81B888)
 
 // $81BE67: (8-bit) Stage Number for Smash and Run.
@@ -468,17 +533,388 @@ function WhackASlackGreatsThisRound() => dword_be(0x820C0C)
 // $820C10: (32-bit BE)  Good during the Whack-a-mole game.
 function WhackASlackGoodsThisRound() => dword_be(0x820C10)
 
-// $B35060: (32-bit) Settings Penalty.
+// $B35060: (32-bit BE) Settings Penalty.
 //          
 //          Note this is on the Settings menu, but if you back out of it, those values are NOT applied.   Do not use this.
-function SettingsPenalty() => dword(0xB35060)
+function SettingsPenalty() => dword_be(0xB35060)
 
 // $B3595C: (32-bit BE) La La Land Psychocolo High Score Logged
 function LaLaLandPsychocoloHighScoreLogged() => dword_be(0xB3595C)
 
 // $B3599C: (32-bit BE) La La Land Psychocolo Time Logged   (ID 26)
-//          
+//
 //          0x057e3f = --:--:--
 //          Other values means there's a time logged.
 //          Time logged means player beat ALL 10 levels of PSychocolo.
 function LaLaLandPsychocoloTimeLogged() => dword_be(0xB3599C)
+
+// =============================================================================
+// Protection Functions
+// =============================================================================
+// CoreProtection: shared base — not on main menu, save slot hasn't changed this frame.
+// GeneralProtection: gameplay achievements — adds step requirement so save-load exploits don't fire.
+// MinigameProtection: minigame achievements — no step requirement (minigames don't involve walking).
+
+function CoreProtection() =>
+    !IsOnMainMenu() &&
+    prev(WhichSaveFileIsBeingUsedForPlayer1()) == WhichSaveFileIsBeingUsedForPlayer1()
+
+function GeneralProtection() =>
+    CoreProtection() &&
+    StepsThisSession() > 0
+
+function MinigameProtection() =>
+    CoreProtection()
+
+function IsInNormalGameplay() =>
+    PauseMenuIndicator() == PAUSE_MENU_GAMEPLAY ||
+    PauseMenuIndicator() == PAUSE_MENU_CLOCK
+
+// =============================================================================
+// Achievement Data
+// =============================================================================
+
+// Column indices for milestone entry arrays
+TITLE_COL     = 0
+DESC_COL      = 1
+THRESHOLD_COL = 2
+POINTS_COL    = 3
+TYPE_COL      = 4
+
+// Town-build purchases (max 3346)
+TOWN_BUILD_MILESTONES = [
+    ["First Purchase",        "Make your first town-build purchase. All achievements require at least 1 step to be taken first.", 1,    3,  "progression"],
+    ["Pop-Up Stall",          "Purchase 836 town-build items",                                                                   836,  5,  "progression"],
+    ["Neighborhood Shop",     "Purchase 1,673 town-build items",                                                                 1673, 5,  "progression"],
+    ["Local Chain",           "Purchase 2,510 town-build items",                                                                 2510, 10, "progression"],
+    ["Time for a Franchise",  "Purchase all 3,346 town-build items",                                                             3346, 25, "win_condition"],
+]
+
+// Routes (max 69)
+ROUTE_MILESTONES = [
+    ["The Road Less Traveled",  "Purchase 23 routes",        23, 5,  "progression"],
+    ["On the Road Again",       "Purchase 46 routes",        46, 10, "progression"],
+    ["King of the Road",        "Purchase all 69 routes",    69, 10, "progression"],
+]
+
+// Magic clocks (max 24)
+CLOCK_MILESTONES = [
+    ["Spring Forward",  "Purchase at least 12 magic clocks", 12, 5],
+    ["Like Clockwork", "Purchase all 24 magic clocks",            24, 10],
+]
+
+// Zodiacs (max 12)
+ZODIAC_MILESTONES = [
+    ["Seeing Stars",                 "Purchase your first zodiac",          1,  3],
+    ["Star Crossed", "Purchase 6 zodiacs",  6,  5],
+    ["Written in the Stars",      "Purchase all 12 zodiacs",            12, 10],
+]
+
+// Songs (max 120, starts with 15 — thresholds based on total owned)
+SONG_MILESTONES = [
+    ["Radio Listener",     "Own 30 songs", 30,  5],
+    ["CD Collector",         "Own 60 songs", 60,  10],
+    ["Vinyl Lover",  "Own 90 songs", 90,  10],
+    ["Audiophile", "Own all 120 songs",     120, 25],
+]
+
+// Whack-A-Slack gold medals (120 songs, Easy or Hard counts per song)
+WHACK_GOLD_MILESTONES = [
+    ["Hammer Time",      "Earn a gold medal on 30 Whack-A-Slack songs",      30,  5],
+    ["Getting Hammered", "Earn a gold medal on 60 Whack-A-Slack songs",      60,  10],
+    ["Gold Mallet",      "Earn a gold medal on 90 Whack-A-Slack songs",      90,  10],
+    ["Whack Master",     "Earn a gold medal on all 120 Whack-A-Slack songs", 120, 25],
+]
+
+// Psycolo completion (120 songs, each needs all 10 levels beaten)
+PSYCOLO_MILESTONES = [
+    ["Color Cube", "Complete all 10 levels of your first Psycolo song",          1,   1],
+    ["Chromatic",        "Complete all 10 levels of 30 Psycolo songs", 30,  5],
+    ["Seeing Colors",       "Complete all 10 levels of 60 Psycolo songs", 60,  5],
+    ["True Colors",      "Complete all 10 levels of 90 Psycolo songs", 90,  5],
+    ["Color Me Impressed",   "Complete all 10 levels of all 120 Psycolo songs",            120, 10],
+]
+
+// =============================================================================
+// Achievement Creation Functions
+// =============================================================================
+
+function CreateTownBuildAchievement(milestone) {
+    if milestone[THRESHOLD_COL] == 1 {
+        achievement(
+            title       = milestone[TITLE_COL],
+            description = milestone[DESC_COL],
+            points      = milestone[POINTS_COL],
+            type        = milestone[TYPE_COL],
+            trigger     = GeneralProtection() &&
+                          IsInNormalGameplay() &&
+                          prev(TownbuildEventsPurchasesThisSession()) == 0 &&
+                          TownbuildEventsPurchasesThisSession() == 1
+        )
+    } else {
+        achievement(
+            title       = milestone[TITLE_COL],
+            description = milestone[DESC_COL],
+            points      = milestone[POINTS_COL],
+            type        = milestone[TYPE_COL],
+            trigger     = GeneralProtection() &&
+                          IsInNormalGameplay() &&
+                          measured(TotalTownBuildPurchases() == milestone[THRESHOLD_COL]) &&
+                          prev(TownbuildEventsPurchasesThisSession()) + 1 == TownbuildEventsPurchasesThisSession()
+        )
+    }
+}
+
+function CreateRouteAchievement(milestone) {
+    achievement(
+        title       = milestone[TITLE_COL],
+        description = milestone[DESC_COL],
+        points      = milestone[POINTS_COL],
+        type        = milestone[TYPE_COL],
+        trigger     = GeneralProtection() &&
+                      IsInNormalGameplay() &&
+                      measured(TotalRoutePurchases() == milestone[THRESHOLD_COL]) &&
+                      prev(RoutespurchasesThisSession()) + 1 == RoutespurchasesThisSession()
+    )
+}
+
+function CreateClockAchievement(milestone) {
+    achievement(
+        title       = milestone[TITLE_COL],
+        description = milestone[DESC_COL],
+        points      = milestone[POINTS_COL],
+        trigger     = GeneralProtection() &&
+                      IsInNormalGameplay() &&
+                      measured(TotalMagicClockPurchases() == milestone[THRESHOLD_COL]) &&
+                      prev(MagicClocksPurchasesThisSession()) + 1 == MagicClocksPurchasesThisSession()
+    )
+}
+
+function CreateZodiacAchievement(milestone) {
+    if milestone[THRESHOLD_COL] == 1 {
+        achievement(
+            title       = milestone[TITLE_COL],
+            description = milestone[DESC_COL],
+            points      = milestone[POINTS_COL],
+            trigger     = GeneralProtection() &&
+                          IsInNormalGameplay() &&
+                          prev(ZodiacPurchasesThisSession()) == 0 &&
+                          ZodiacPurchasesThisSession() == 1
+        )
+    } else {
+        achievement(
+            title       = milestone[TITLE_COL],
+            description = milestone[DESC_COL],
+            points      = milestone[POINTS_COL],
+            trigger     = GeneralProtection() &&
+                          IsInNormalGameplay() &&
+                          measured(TotalZodiacPurchases() == milestone[THRESHOLD_COL]) &&
+                          prev(ZodiacPurchasesThisSession()) + 1 == ZodiacPurchasesThisSession()
+        )
+    }
+}
+
+function CreateSongAchievement(milestone) {
+    achievement(
+        title       = milestone[TITLE_COL],
+        description = milestone[DESC_COL],
+        points      = milestone[POINTS_COL],
+        trigger     = GeneralProtection() &&
+                      IsInNormalGameplay() &&
+                      measured(TotalSongPurchases() == milestone[THRESHOLD_COL]) &&
+                      prev(SongPurchasesThisSession()) + 1 == SongPurchasesThisSession()
+    )
+}
+
+function CreateWhackGoldAchievement(milestone) {
+    achievement(
+        title       = milestone[TITLE_COL],
+        description = milestone[DESC_COL],
+        points      = milestone[POINTS_COL],
+        trigger     = MinigameProtection() &&
+                      PauseMenuIndicator() == PAUSE_MENU_GAMES &&
+                      MinigameSelection() == MINIGAME_WHACK_A_SLACK &&
+                      measured(tally_of(range(1, 120), milestone[THRESHOLD_COL], song =>
+                          once(
+                              ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_EASY) >= AWARD_GOLD ||
+                              ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_HARD) >= AWARD_GOLD
+                          )
+                      )) &&
+                      any_of(range(1, 120), song =>
+                          prev(ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_EASY)) < AWARD_GOLD &&
+                          prev(ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_HARD)) < AWARD_GOLD &&
+                          (
+                              ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_EASY) >= AWARD_GOLD ||
+                              ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_HARD) >= AWARD_GOLD
+                          )
+                      ) &&
+                      IsOnMainMenuWithPause() &&
+                      never(prev(WhichSaveFileIsBeingUsedForPlayer1()) != WhichSaveFileIsBeingUsedForPlayer1())
+    )
+}
+
+function CreatePsycoloAchievement(milestone) {
+    if milestone[THRESHOLD_COL] == 1 {
+        achievement(
+            title       = milestone[TITLE_COL],
+            description = milestone[DESC_COL],
+            points      = milestone[POINTS_COL],
+            trigger     = MinigameProtection() &&
+                          PauseMenuIndicator() == PAUSE_MENU_GAMES &&
+                          MinigameSelection() == MINIGAME_PSYCOLO &&
+                          any_of(range(0, 119), i =>
+                              prev(PsycoloSongTimeLogged(WhichSaveFileIsBeingUsedForPlayer1(), i)) == PSYCOLO_NO_TIME &&
+                              PsycoloSongTimeLogged(WhichSaveFileIsBeingUsedForPlayer1(), i) != PSYCOLO_NO_TIME
+                          )
+        )
+    } else {
+        achievement(
+            title       = milestone[TITLE_COL],
+            description = milestone[DESC_COL],
+            points      = milestone[POINTS_COL],
+            trigger     = MinigameProtection() &&
+                          PauseMenuIndicator() == PAUSE_MENU_GAMES &&
+                          MinigameSelection() == MINIGAME_PSYCOLO &&
+                          measured(tally_of(range(0, 119), milestone[THRESHOLD_COL], i =>
+                              once(PsycoloSongTimeLogged(WhichSaveFileIsBeingUsedForPlayer1(), i) != PSYCOLO_NO_TIME)
+                          )) &&
+                          any_of(range(0, 119), i =>
+                              prev(PsycoloSongTimeLogged(WhichSaveFileIsBeingUsedForPlayer1(), i)) == PSYCOLO_NO_TIME &&
+                              PsycoloSongTimeLogged(WhichSaveFileIsBeingUsedForPlayer1(), i) != PSYCOLO_NO_TIME
+                          ) &&
+                          IsOnMainMenuWithPause() &&
+                          never(prev(WhichSaveFileIsBeingUsedForPlayer1()) != WhichSaveFileIsBeingUsedForPlayer1())
+        )
+    }
+}
+
+// =============================================================================
+// Achievement Generation
+// =============================================================================
+
+for milestone in TOWN_BUILD_MILESTONES
+    CreateTownBuildAchievement(milestone)
+
+for milestone in ROUTE_MILESTONES
+    CreateRouteAchievement(milestone)
+
+for milestone in CLOCK_MILESTONES
+    CreateClockAchievement(milestone)
+
+for milestone in ZODIAC_MILESTONES
+    CreateZodiacAchievement(milestone)
+
+for milestone in SONG_MILESTONES
+    CreateSongAchievement(milestone)
+
+// Rainbows — standalone, not a simple milestone pattern
+achievement(
+    title       = "Over the Rainbow",
+    description = "Complete a full rainbow by collecting all 7 pieces",
+    points      = 2,
+    type        = "progression",
+    trigger     = GeneralProtection() &&
+                  (prev(RainbowPiecesCollectedToday()) == 0 || prev(RainbowPiecesCollectedToday()) == 6) &&
+                  RainbowPiecesCollectedToday() == 7
+)
+
+achievement(
+    title       = "Rainbow Road",
+    description = "Complete 7 full rainbows",
+    points      = 10,
+    trigger     = GeneralProtection() &&
+                  TotalRainbowsCollected() >= 6 &&
+                  (prev(RainbowPiecesCollectedToday()) == 0 || prev(RainbowPiecesCollectedToday()) == 6) &&
+                  RainbowPiecesCollectedToday() == 7
+)
+
+// Daily Diamond — standalone session challenge
+achievement(
+    title       = "Diamond Day",
+    description = "Earn diamond status in steps, calories, distance, and perfects in one session",
+    points      = 5,
+    trigger     = GeneralProtection() &&
+                  StepsThisSession() >= 10000 &&
+                  CaloriesBurntThisSession() >= 500000 &&
+                  CurrentSessionDistance() >= 5000 &&
+                  CurrentSessionsPerfects() >= 1000
+)
+
+// 21 - Any medal on any Whack-A-Slack song
+achievement(
+    title       = "Slack Attack",
+    description = "Earn any medal on a Whack-A-Slack song",
+    points      = 3,
+    trigger     = MinigameProtection() &&
+                  PauseMenuIndicator() == PAUSE_MENU_GAMES &&
+                  MinigameSelection() == MINIGAME_WHACK_A_SLACK &&
+                  any_of(range(1, 120), song =>
+                      (prev(ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_EASY)) == AWARD_NO_SCORE &&
+                       ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_EASY) >= AWARD_BRONZE) ||
+                      (prev(ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_HARD)) == AWARD_NO_SCORE &&
+                       ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_HARD) >= AWARD_BRONZE)
+                  )
+)
+
+// 22-25 - Gold Rush I-IV
+for milestone in WHACK_GOLD_MILESTONES
+    CreateWhackGoldAchievement(milestone)
+
+// 26 - Diamond on any Whack-A-Slack song
+achievement(
+    title       = "No Slacking",
+    description = "Earn a diamond medal on any Whack-A-Slack song",
+    points      = 10,
+    trigger     = MinigameProtection() &&
+                  PauseMenuIndicator() == PAUSE_MENU_GAMES &&
+                  MinigameSelection() == MINIGAME_WHACK_A_SLACK &&
+                  any_of(range(1, 120), song =>
+                      (prev(ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_EASY)) < AWARD_DIAMOND &&
+                       ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_EASY) == AWARD_DIAMOND) ||
+                      (prev(ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_HARD)) < AWARD_DIAMOND &&
+                       ActivePlayerWhackASlackSongAward(song, WHACK_A_SLACK_HARD) == AWARD_DIAMOND)
+                  )
+)
+
+for milestone in PSYCOLO_MILESTONES
+    CreatePsycoloAchievement(milestone)
+
+// Smash & Run — standalone, detect clearing stage 10
+achievement(
+    title       = "No Grabbing Needed",
+    description = "Clear level 10 in Smash & Run",
+    points      = 5,
+    trigger     = MinigameProtection() &&
+                  PauseMenuIndicator() == PAUSE_MENU_GAMES &&
+                  MinigameSelection() == MINIGAME_SMASH_AND_RUN &&
+                  prev(StageNumberForSmashAndRun()) == 10 &&
+                  StageNumberForSmashAndRun() == 11
+)
+
+// =============================================================================
+// Rich Presence
+// =============================================================================
+
+rich_presence_conditional_display(
+    PauseMenuIndicator() == PAUSE_MENU_GAMES && MinigameSelection() == MINIGAME_WHACK_A_SLACK,
+    "Playing Whack-A-Slack!"
+)
+rich_presence_conditional_display(
+    PauseMenuIndicator() == PAUSE_MENU_GAMES && MinigameSelection() == MINIGAME_PSYCOLO,
+    "Playing Psycolo!"
+)
+rich_presence_conditional_display(
+    PauseMenuIndicator() == PAUSE_MENU_GAMES && MinigameSelection() == MINIGAME_SMASH_AND_RUN,
+    "Playing Smash & Run!"
+)
+rich_presence_conditional_display(
+    !IsOnMainMenu(),
+    "Walking - Built: {0}/3346 | Routes: {1}/69 | Songs: {2}/120 | Clocks: {3}/24 | Zodiacs: {4}/12",
+    rich_presence_value("TownBuild", TotalTownBuildPurchases(),    "VALUE"),
+    rich_presence_value("Routes",    TotalRoutePurchases(),        "VALUE"),
+    rich_presence_value("Songs",     TotalSongPurchases(),         "VALUE"),
+    rich_presence_value("Clocks",    TotalMagicClockPurchases(),   "VALUE"),
+    rich_presence_value("Zodiacs",   TotalZodiacPurchases(),       "VALUE")
+)
+
+rich_presence_display("Main Menu")
