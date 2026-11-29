@@ -375,6 +375,10 @@ PLAYER_STATE_MEMORY_LOCATION_EU = 0x3DDF5C
 function pointerToPlayerStateEU() => dword_be(PLAYER_STATE_MEMORY_LOCATION_EU)
 function pointerToPlayerStateUS() => dword_be(PLAYER_STATE_MEMORY_LOCATION_EU - US_OFFSET)
 
+PLAYER_ALIVE_OFFSET = 0x04 + POINTER_OFFSET_FIX
+function isAliveUS() => bit7(pointerToPlayerStateUS() + PLAYER_ALIVE_OFFSET) == 1
+function isAliveEU() => bit7(pointerToPlayerStateEU() + PLAYER_ALIVE_OFFSET) == 1
+
 PLAYER_HEALTH_OFFSET = 0x014 + POINTER_OFFSET_FIX
 function playerHealthUS() => float_be(pointerToPlayerStateUS() + PLAYER_HEALTH_OFFSET)
 function playerHealthEU() => float_be(pointerToPlayerStateEU() + PLAYER_HEALTH_OFFSET)
@@ -465,21 +469,23 @@ DESCRIPTION = "DESCRIPTION"
 function itemAchievement(data)
 {
     achievement( title = data[TITLE],
-                 description =  "Collect the " + data[ITEM_DESCRIPTION],
+                 description =  "Obtain the " + data[ITEM_DESCRIPTION] + ".",
                  points =  data[POINTS],
                  type =  data[TYPE],
-                 trigger =  ( isUSVersion() && 
+                 trigger =  ( isUSVersion() &&
                               dword_be(pointerToPlayerStateUS() + data[OFFSET]) != 0 && // Sometimes it's 1, sometimes 3, possibly 5.
                               prev(dword_be(pointerToPlayerStateUS() + data[OFFSET])) == 0 &&
-                              roomNumberUS() == data[ROOM] && // just a safety check. 
-                              worldIDUS() == data[ZONE] && 
+                              roomNumberUS() == data[ROOM] && // just a safety check.
+                              worldIDUS() == data[ZONE] &&
+                              isAliveUS() &&
                               saveProtectionUS()
                             ) ||
                             ( isEUVersion() &&
                               dword_be(pointerToPlayerStateEU() + data[OFFSET]) != 0 &&
                               prev(dword_be(pointerToPlayerStateEU() + data[OFFSET])) == 0 &&
-                              roomNumberEU() == data[ROOM] && // just a safety check. 
-                              worldIDEU() == data[ZONE] && 
+                              roomNumberEU() == data[ROOM] && // just a safety check.
+                              worldIDEU() == data[ZONE] &&
+                              isAliveEU() &&
                               saveProtectionEU()
                             )
     )
@@ -503,21 +509,21 @@ GRAND_WINDCHAMBER = 0x1D
 VAULT = 0x2C
 SANCTUM = 0xB  // EMPOROR ING
 
-itemAchievement({TYPE: PROGRESSION_TYPE, 
-                 OFFSET: ENERGY_TRANSFER_MODULE_OFFSET, 
-                 TITLE: "Oh That’s What That Was", 
+itemAchievement({TYPE: PROGRESSION_TYPE,
+                 OFFSET: ENERGY_TRANSFER_MODULE_OFFSET,
+                 TITLE: "Oh That’s What That Was",
                  ITEM_DESCRIPTION: "Energy Transfer Module",
                  ROOM: MAIN_ENERGY_CONTROLLER,
                  ZONE: GREAT_TEMPLE,
-                 POINTS: 2})
+                 POINTS: 5})
 
-itemAchievement({TYPE: PROGRESSION_TYPE, 
+itemAchievement({TYPE: PROGRESSION_TYPE,
                  OFFSET: BOMB_COUNT_OFFSET,
-                 TITLE: "Bombs Away", 
+                 TITLE: "Bombs Away",
                  ITEM_DESCRIPTION: "Morph Ball Bomb",
                  ROOM: AGON_TEMPLE,
                  ZONE: AGON_WASTES,
-                 POINTS: 2})
+                 POINTS: 3})
 
 itemAchievement({TYPE: PROGRESSION_TYPE,
                  OFFSET: DARK_BEAM_COUNT_OFFSET,
@@ -525,63 +531,63 @@ itemAchievement({TYPE: PROGRESSION_TYPE,
                  ITEM_DESCRIPTION: "Dark Beam",
                  ROOM: STORAGE_D,
                  ZONE: AGON_WASTES,
-                 POINTS: 2})
+                 POINTS: 5})
 itemAchievement({TYPE: PROGRESSION_TYPE,
                  OFFSET: DARK_SUIT_COUNT_OFFSET,
                  TITLE: "I am the Night",
                  ITEM_DESCRIPTION: "Dark Suit",
                  ROOM: DARK_AGON_TEMPLE,
                  ZONE: DARK_AGON_WASTES,
-                 POINTS: 2})
+                 POINTS: 10})
 itemAchievement({TYPE: PROGRESSION_TYPE,
                   OFFSET: BOOST_BALL_COUNT_OFFSET,
                   TITLE: "Hit it Samus!",
                   ITEM_DESCRIPTION: "Boost Ball",
                   ROOM: DARK_TORVUS_ARENA,
                   ZONE: DARK_TORVUS_BOG,
-                  POINTS: 2})
+                  POINTS: 5})
 itemAchievement({TYPE: PROGRESSION_TYPE,
                  OFFSET: SEEKER_LAUNCHER_COUNT_OFFSET,
                  TITLE: "You Can Hide, but I`ll Seek You",
                  ITEM_DESCRIPTION: "Seeker Launcher",
                  ROOM: HALL_OF_HONORED_DEAD,
                  ZONE: TEMPLE_GROUNDS,
-                 POINTS: 2})
+                 POINTS: 5})
 itemAchievement({TYPE: PROGRESSION_TYPE,
                  OFFSET: GRAPPLE_BEAM_COUNT_OFFSET,
                  TITLE: "It Don`t Mean a Thing If It Ain`t Got That Swing",
                  ITEM_DESCRIPTION: "Grapple Beam",
                  ROOM: SACRIFICIAL_CHAMBER,
                  ZONE: DARK_TORVUS_BOG,
-                 POINTS: 2})
+                 POINTS: 5})
 itemAchievement({TYPE: PROGRESSION_TYPE,
                  OFFSET: SPIDER_BALL_COUNT_OFFSET,
                   TITLE: "Grip It and Rip It",
                   ITEM_DESCRIPTION: "Spider Ball",
                   ROOM: DYNAMO_WORKS,
                   ZONE: SANCTUARY_FORTRESS,
-                  POINTS: 2})
+                  POINTS: 5})
 itemAchievement({TYPE: NO_TYPE,
                  OFFSET: SUN_BURST_COUNT_OFFSET,
                  TITLE: "Brightening Up the Place",
-                 ITEM_DESCRIPTION: "Sunburst",
+                 ITEM_DESCRIPTION: "Sunburst beam combo",
                  ROOM: GRAND_WINDCHAMBER,
                  ZONE: TEMPLE_GROUNDS,
-                 POINTS: 2})
+                 POINTS: 5})
 itemAchievement({TYPE: PROGRESSION_TYPE,
                   OFFSET: SCREW_ATTACK_COUNT_OFFSET,
                   TITLE: "You Spin Me Right 'Round, Baby, Right 'Round",
                   ITEM_DESCRIPTION: "Screw Attack",
                   ROOM: VAULT,
                   ZONE: SANCTUARY_FORTRESS,
-                  POINTS: 2})
+                  POINTS: 5})
 itemAchievement({TYPE: PROGRESSION_TYPE,
                  OFFSET: LIGHT_SUIT_COUNT_OFFSET,
                  TITLE: "Now I Don`t Fear the Darkness",
                  ITEM_DESCRIPTION: "Light Suit",
                  ROOM: MAIN_ENERGY_CONTROLLER,
                  ZONE: GREAT_TEMPLE,
-                 POINTS: 2})
+                 POINTS: 5})
 
 function bossRunsOutOfHPUS() => prev(bossHealthUS()) > 0x00000000 && bossHealthUS() <= 0x00000000 && bossHealthVisorCheckUS()
 function bossRunsOutOfHPEU() => prev(bossHealthEU()) > 0x00000000 && bossHealthEU() <= 0x00000000 && bossHealthVisorCheckEU()
@@ -647,7 +653,7 @@ achievement( title = "Back, Bugs!",
 
 achievement( title = "Dark Missile Trooper",
              description = "Defeat Dark Missile Trooper without taking damage or using missiles",
-             points =  2,
+             points =  5,
              type = MISSABLE_TYPE,
              trigger=  ( isUSVersion() && 
                         once(bossDisplayNameIDUS() == DARK_MISSILE_TROOPER_NAME_ID &&
@@ -693,32 +699,32 @@ function scanPercentageAchievement(data)
 
 function calculateScans(target) => TOTAL_LOGBOOK_SCANS * target / 100 + 1
 
-scanPercentageAchievement({TYPE: NO_TYPE, 
-                           TARGET: calculateScans(20), 
-                           TITLE: "Oh That's What That Is?", 
-                           DESCRIPTION: "Scan 20 percent of the game (According to the pause menu)",
+scanPercentageAchievement({TYPE: NO_TYPE,
+                           TARGET: calculateScans(20),
+                           TITLE: "Oh That's What That Is?",
+                           DESCRIPTION: "Achieve a 20% scan rate.",
                            POINTS: 3})
 
-scanPercentageAchievement({TYPE: NO_TYPE, 
-                           TARGET: calculateScans(40), 
-                           TITLE: "Archival Activist", 
-                           DESCRIPTION: "Scan 40 percent of the game (According to the pause menu)",
+scanPercentageAchievement({TYPE: NO_TYPE,
+                           TARGET: calculateScans(40),
+                           TITLE: "Archival Activist",
+                           DESCRIPTION: "Achieve a 40% scan rate.",
                            POINTS: 4})
 
-scanPercentageAchievement({TYPE: NO_TYPE, 
-                           TARGET: calculateScans(60), 
-                           TITLE: "Lore Librarian", 
-                           DESCRIPTION: "Scan 60 percent of the game (According to the pause menu)",
+scanPercentageAchievement({TYPE: NO_TYPE,
+                           TARGET: calculateScans(60),
+                           TITLE: "Lore Librarian",
+                           DESCRIPTION: "Achieve a 60% scan rate.",
                            POINTS: 5})
 
-scanPercentageAchievement({TYPE: NO_TYPE, 
-                           TARGET: calculateScans(80), 
-                           TITLE: "Learning All Your Secrets", 
-                           DESCRIPTION: "Scan 80 percent of the game (According to the pause menu)",
+scanPercentageAchievement({TYPE: NO_TYPE,
+                           TARGET: calculateScans(80),
+                           TITLE: "Learning All Your Secrets",
+                           DESCRIPTION: "Achieve a 80% scan rate.",
                            POINTS: 10})
 
-scanPercentageAchievement({TYPE: MISSABLE_TYPE, 
-                           TARGET: TOTAL_LOGBOOK_SCANS, 
-                           TITLE: "Now I Know Everything", 
-                           DESCRIPTION: "Scan 100 percent of the game (According to the pause menu)",
+scanPercentageAchievement({TYPE: MISSABLE_TYPE,
+                           TARGET: TOTAL_LOGBOOK_SCANS,
+                           TITLE: "Now I Know Everything",
+                           DESCRIPTION: "Achieve a 100% scan rate.",
                            POINTS: 25})
