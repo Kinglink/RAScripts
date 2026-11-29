@@ -4555,13 +4555,13 @@ mobileSuitData =
         UNLOCK: true
     },
     {
-        SUIT: MP_BAWOO_GLEMY,
+        SUIT: MP_BAWOO_AXIS,
         ID: -1,
         NAME: "AMX-107 Bawoo (Axis)",
         UNLOCK: true
     },
     {
-        SUIT: MP_BAWOO_AXIS,
+        SUIT: MP_BAWOO_GLEMY,
         ID: -1,
         NAME: "AMX-107 Bawoo (Glemy Faction)",
         UNLOCK: true
