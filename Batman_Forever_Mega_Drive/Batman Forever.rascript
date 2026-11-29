@@ -1088,7 +1088,8 @@ leaderboard(
         cancel = gameOverStory(),
         submit = beatGame(),
         value = measured(always_true()) && unless(!isGameplayRunning()), // MILLISECONDS is centiseconds. See above
-        format = "FRAMES"
+        format = "FRAMES",
+        lower_is_better=true
     )
 
 leaderboard(
@@ -1104,7 +1105,8 @@ leaderboard(
         cancel = gameOverStory(),
         submit = beatGame(),
         value = measured(always_true()) && unless(!isGameplayRunning()), // MILLISECONDS is centiseconds. See above
-        format = "FRAMES"
+        format = "FRAMES",
+        lower_is_better=true
 )
 
 leaderboard(    
@@ -1124,7 +1126,7 @@ leaderboard(
 
 leaderboard(
         title = "Most Hard Enemies Beaten",
-        description = "Beat the game with the most enemies beaten",
+        description = "Beat the game with the most enemies beaten on Hard Difficulty",
         start = 
         (
             achievementsAllowedMaybeInGame() &&
@@ -1151,7 +1153,8 @@ leaderboard(
         cancel = gameOverTraining(),
         submit = wonTrainingLevel(),
         value = measured(always_true()) && unless(!isGameplayRunning()), // MILLISECONDS is centiseconds. See above
-        format = "FRAMES"
+        format = "FRAMES",
+        lower_is_better=true
     )
 
 
